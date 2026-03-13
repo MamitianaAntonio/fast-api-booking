@@ -1,0 +1,123 @@
+openapi: 3.0.3
+info:
+  title: STD24191
+  description: This is a specification of STD24191
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8000
+
+paths:
+  /booking:
+    get:
+      summary: Get all bookings
+      operationId: getBookings
+      responses:
+        '200':
+          description: List of all bookings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BookingResponse'
+
+    post:
+      summary: Create a new booking
+      operationId: createBooking
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookingRequest'
+      responses:
+        '200':
+          description: Booking created successfully, returns updated booking list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BookingResponse'
+        '409':
+          description: Room already booked for this date
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Room number out of valid range (1-9)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    Customer:
+      type: object
+      required:
+        - name
+        - phone
+        - email
+      properties:
+        name:
+          type: string
+          example: Jean Dupont
+        phone:
+          type: string
+          example: "+261341234567"
+        email:
+          type: string
+          format: email
+          example: jean.dupont@email.com
+
+    Room:
+      type: object
+      required:
+        - room_number
+        - description
+      properties:
+        room_number:
+          type: integer
+          minimum: 1
+          maximum: 9
+          example: 3
+        description:
+          type: string
+          example: "Chambre double avec vue sur mer"
+
+    BookingRequest:
+      type: object
+      required:
+        - customer
+        - room
+        - reservation_date
+      properties:
+        customer:
+          $ref: '#/components/schemas/Customer'
+        room:
+          $ref: '#/components/schemas/Room'
+        reservation_date:
+          type: string
+          format: date
+          example: "2025-09-05"
+
+    BookingResponse:
+      allOf:
+        - $ref: '#/components/schemas/BookingRequest'
+        - type: object
+          required:
+            - id
+          properties:
+            id:
+              type: integer
+              example: 1
+
+    ErrorResponse:
+      type: object
+      properties:
+        detail:
+          type: string
+          example: "Room 3 is no longer available for 2025-09-05."
